@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Трекер Энергетиков</title>
+    <style>
+        :root {
+            --bg-gradient-1: #667eea;
+            --bg-gradient-2: #764ba2;
+            --card-bg: #ffffff;
+            --text-primary: #333333;
+            --text-secondary: #666666;
+            --text-on-gradient: #ffffff;
+            --calendar-header-bg: #f8f9fa;
+            --day-hover-shadow: rgba(0,0,0,0.1);
+            --shadow-color: rgba(0,0,0,0.3);
+        }
+
+        body.dark-theme {
+            --bg-gradient-1: #1a1a2e;
+            --bg-gradient-2: #0f0f1e;
+            --card-bg: #16213e;
+            --text-primary: #e4e4e4;
+            --text-secondary: #b0b0b0;
+            --text-on-gradient: #ffffff;
+            --calendar-header-bg: #0f1621;
+            --day-hover-shadow: rgba(255,255,255,0.1);
+            --shadow-color: rgba(0,0,0,0.6);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--bg-gradient-1) 0%, var(--bg-gradient-2) 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: var(--text-on-gradient);
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .theme-toggle {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            padding: 10px 15px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1.5em;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .theme-toggle:hover {
+            background: rgba(255,255,255,0.3);
+            transform: scale(1.1);
+        }
+
+        .main-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px var(--shadow-color);
+            margin-bottom: 30px;
+            animation: slideIn 0.5s ease-out;
+            transition: background 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .streak-info {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 15px;
+            color: white;
+        }
+
+        .streak-number {
+            font-size: 4em;
+            font-weight: bold;
+            margin: 10px 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .streak-label {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .question-section {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .question {
+            font-size: 1.8em;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 25px;
+            transition: color 0.3s ease;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 20px 40px;
+            font-size: 1.2em;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-yes {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .btn-no {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+
+        .icon {
+            font-size: 1.5em;
+        }
+
+        .calendar-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px var(--shadow-color);
+            transition: background 0.3s ease;
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .calendar-title {
+            font-size: 1.5em;
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .month-nav {
+            display: flex;
+            gap: 10px;
+        }
+
+        .nav-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover {
+            background: #764ba2;
+        }
+
+        .calendar {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+        }
+
+        .day-header {
+            text-align: center;
+            font-weight: 600;
+            padding: 10px;
+            color: #667eea;
+        }
+
+        .day {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            color: var(--text-primary);
+        }
+
+        .day:hover {
+            transform: scale(1.05);
+        }
+
+        .day.empty {
+            cursor: default;
+        }
+
+        .day.today {
+            border: 3px solid #667eea;
+            font-weight: bold;
+        }
+
+        .day.no-drink {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+
+        .day.drink {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .day.future {
+            color: #ccc;
+            cursor: default;
+        }
+
+        .stats {
+            margin-top: 20px;
+            padding: 20px;
+            background: var(--calendar-header-bg);
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 15px;
+            transition: background 0.3s ease;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: var(--text-secondary);
+            margin-top: 5px;
+            transition: color 0.3s ease;
+        }
+
+        .message {
+            text-align: center;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 10px;
+            font-weight: 600;
+            display: none;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            display: block;
+        }
+
+        .message.warning {
+            background: #fff3cd;
+            color: #856404;
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .theme-toggle {
+                position: static;
+                margin: 10px auto;
+                display: block;
+            }
+
+            .main-card {
+                padding: 20px;
+            }
+
+            .question {
+                font-size: 1.4em;
+            }
+
+            .btn {
+                padding: 15px 30px;
+                font-size: 1em;
+            }
+
+            .streak-number {
+                font-size: 3em;
+            }
+
+            .calendar {
+                gap: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()">🌙</button>
+            <h1>🚫⚡ Трекер Энергетиков</h1>
+            <p>Следи за своим здоровьем каждый день</p>
+        </div>
+
+        <div class="main-card">
+            <div class="streak-info">
+                <div class="streak-label">Текущая серия без энергетиков</div>
+                <div class="streak-number" id="streakCount">0</div>
+                <div class="streak-label">🎯 дней</div>
+            </div>
+
+            <div class="question-section">
+                <div class="question">Я пил сегодня энергетик?</div>
+                <div class="buttons">
+                    <button class="btn btn-yes" onclick="recordDay(true)">
+                        <span class="icon">✓</span>
+                        <span>Да, пил</span>
+                    </button>
+                    <button class="btn btn-no" onclick="recordDay(false)">
+                        <span class="icon">✗</span>
+                        <span>Нет, не пил</span>
+                    </button>
+                </div>
+            </div>
+
+            <div id="message" class="message"></div>
+        </div>
+
+        <div class="calendar-card">
+            <div class="calendar-header">
+                <div class="calendar-title" id="currentMonth"></div>
+                <div class="month-nav">
+                    <button class="nav-btn" onclick="changeMonth(-1)">◀</button>
+                    <button class="nav-btn" onclick="changeMonth(1)">▶</button>
+                </div>
+            </div>
+
+            <div class="calendar" id="calendar"></div>
+
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-value" id="totalDays">0</div>
+                    <div class="stat-label">Дней отслежено</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="noDrinkDays">0</div>
+                    <div class="stat-label">Дней без энергетиков</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="successRate">0%</div>
+                    <div class="stat-label">Процент успеха</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="bestStreak">0</div>
+                    <div class="stat-label">Лучшая серия</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Theme Management
+        function toggleTheme() {
+            document.body.classList.toggle('dark-theme');
+            const isDark = document.body.classList.contains('dark-theme');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+            document.getElementById('themeToggle').textContent = isDark ? '☀️' : '🌙';
+        }
+
+        function initTheme() {
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark') {
+                document.body.classList.add('dark-theme');
+                document.getElementById('themeToggle').textContent = '☀️';
+            }
+        }
+
+        // Tracker Data Management
+        let currentMonth = new Date().getMonth();
+        let currentYear = new Date().getFullYear();
+        let data = JSON.parse(localStorage.getItem('energyDrinkTracker')) || {};
+
+        const monthNames = [
+            'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
+            'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'
+        ];
+
+        const dayNames = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+
+        function getDateKey(date) {
+            return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+        }
+
+        function getTodayKey() {
+            return getDateKey(new Date());
+        }
+
+        function recordDay(drank) {
+            const todayKey = getTodayKey();
+            data[todayKey] = drank;
+            localStorage.setItem('energyDrinkTracker', JSON.stringify(data));
+            
+            const message = document.getElementById('message');
+            if (drank) {
+                message.textContent = '❌ Отмечено: пил энергетик сегодня. Помни о вреде для здоровья!';
+                message.className = 'message warning';
+            } else {
+                message.textContent = '✅ Отлично! Продолжай в том же духе!';
+                message.className = 'message success';
+            }
+
+            setTimeout(() => {
+                message.style.display = 'none';
+            }, 3000);
+
+            updateCalendar();
+            updateStats();
+        }
+
+        function calculateStreak() {
+            const today = new Date();
+            let streak = 0;
+            let checkDate = new Date(today);
+
+            while (true) {
+                const dateKey = getDateKey(checkDate);
+                
+                if (data[dateKey] === false) {
+                    streak++;
+                    checkDate.setDate(checkDate.getDate() - 1);
+                } else if (data[dateKey] === undefined && checkDate < today) {
+                    break;
+                } else if (data[dateKey] === true) {
+                    break;
+                } else {
+                    checkDate.setDate(checkDate.getDate() - 1);
+                }
+            }
+
+            return streak;
+        }
+
+        function calculateBestStreak() {
+            const dates = Object.keys(data).sort();
+            let bestStreak = 0;
+            let currentStreak = 0;
+
+            for (let i = 0; i < dates.length; i++) {
+                if (data[dates[i]] === false) {
+                    currentStreak++;
+                    bestStreak = Math.max(bestStreak, currentStreak);
+                } else {
+                    currentStreak = 0;
+                }
+            }
+
+            return bestStreak;
+        }
+
+        function updateStats() {
+            const streak = calculateStreak();
+            document.getElementById('streakCount').textContent = streak;
+
+            const totalDays = Object.keys(data).length;
+            const noDrinkDays = Object.values(data).filter(v => v === false).length;
+            const successRate = totalDays > 0 ? Math.round((noDrinkDays / totalDays) * 100) : 0;
+            const bestStreak = calculateBestStreak();
+
+            document.getElementById('totalDays').textContent = totalDays;
+            document.getElementById('noDrinkDays').textContent = noDrinkDays;
+            document.getElementById('successRate').textContent = successRate + '%';
+            document.getElementById('bestStreak').textContent = bestStreak;
+        }
+
+        function changeMonth(direction) {
+            currentMonth += direction;
+            if (currentMonth > 11) {
+                currentMonth = 0;
+                currentYear++;
+            } else if (currentMonth < 0) {
+                currentMonth = 11;
+                currentYear--;
+            }
+            updateCalendar();
+        }
+
+        function updateCalendar() {
+            const calendar = document.getElementById('calendar');
+            calendar.innerHTML = '';
+
+            document.getElementById('currentMonth').textContent = 
+                `${monthNames[currentMonth]} ${currentYear}`;
+
+            dayNames.forEach(day => {
+                const dayHeader = document.createElement('div');
+                dayHeader.className = 'day-header';
+                dayHeader.textContent = day;
+                calendar.appendChild(dayHeader);
+            });
+
+            const firstDay = new Date(currentYear, currentMonth, 1);
+            let startDay = firstDay.getDay();
+            startDay = startDay === 0 ? 6 : startDay - 1;
+
+            const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+
+            for (let i = 0; i < startDay; i++) {
+                const emptyDay = document.createElement('div');
+                emptyDay.className = 'day empty';
+                calendar.appendChild(emptyDay);
+            }
+
+            const today = new Date();
+            const todayKey = getTodayKey();
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dayElement = document.createElement('div');
+                dayElement.className = 'day';
+                dayElement.textContent = day;
+
+                const date = new Date(currentYear, currentMonth, day);
+                const dateKey = getDateKey(date);
+
+                if (dateKey === todayKey) {
+                    dayElement.classList.add('today');
+                }
+
+                if (date > today) {
+                    dayElement.classList.add('future');
+                } else {
+                    if (data[dateKey] === false) {
+                        dayElement.classList.add('no-drink');
+                        dayElement.title = 'Не пил энергетик';
+                    } else if (data[dateKey] === true) {
+                        dayElement.classList.add('drink');
+                        dayElement.title = 'Пил энергетик';
+                    }
+                }
+
+                calendar.appendChild(dayElement);
+            }
+
+            updateStats();
+        }
+
+        // Initialize
+        initTheme();
+        updateCalendar();
+        updateStats();
+    </script>
+</body>
+</html>
